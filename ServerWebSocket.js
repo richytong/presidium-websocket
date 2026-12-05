@@ -47,6 +47,20 @@ class ServerWebSocket extends events.EventEmitter {
       this.emit('error', error)
     })
 
+    this._socket.on('close', () => {
+      if (!this.closed) {
+        this.closed = true
+        this.readyState = 3
+        this.emit('close')
+      }
+    })
+
+    this._socket.on('drop', () => {
+      this.closed = true
+      this.readyState = 3
+      this.emit('close')
+    })
+
     this._maxMessageLength = options.maxMessageLength
     this._socketBufferLength = options.socketBufferLength
 

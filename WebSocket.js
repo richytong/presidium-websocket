@@ -264,7 +264,9 @@ class WebSocket extends events.EventEmitter {
    * ```
    */
   connect() {
+    this.reconnecting = false
     if (this._socket) { // dispose existing
+      this.reconnecting = true
       this._socket.destroy()
     }
 
@@ -300,6 +302,20 @@ class WebSocket extends events.EventEmitter {
 
     this._socket.on('error', error => {
       this.emit('error', error)
+    })
+
+    this._socket.on('close', () => {
+      if (!this.reconnecting && !this.closed) {
+        this.closed = true
+        this.readyState = 3 // CLOSED
+        this.emit('close')
+      }
+    })
+
+    this._socket.on('drop', () => {
+      this.closed = true
+      this.readyState = 3 // CLOSED
+      this.emit('close')
     })
 
     this._handleDataFrames()
@@ -388,6 +404,7 @@ class WebSocket extends events.EventEmitter {
       this.readyState = 1 // OPEN
       this.sendPing()
       this.emit('open')
+      this.reconnecting = false
 
       return undefined
     }

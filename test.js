@@ -512,6 +512,14 @@ describe('WebSocket.Server, WebSocket', () => {
     assert.strictEqual(websocket.readyState, 3)
   }).timeout(1000)
 
+  async function waitFor(eventname, websocket) {
+    let reoslve
+    const promise = new Promise(_resolve => (resolve = _resolve))
+    websocket.on('open', resolve)
+    await promise
+    websocket.off('close', resolve)
+  }
+
   it('WebSocket reconnects', async () => {
     const server = new WebSocket.Server()
     server.listen(1337)
@@ -521,16 +529,10 @@ describe('WebSocket.Server, WebSocket', () => {
     let reconnects = 0
     let socket = websocket._socket
     while (reconnects < 5) {
-      let resolve
-      const promise = new Promise(_resolve => {
-        resolve = _resolve
-      })
-
       websocket.connect()
       assert.notEqual(websocket._socket, socket)
 
-      websocket.on('open', resolve)
-      await promise
+      await waitFor('open', websocket)
 
       socket = websocket._socket
       reconnects += 1
@@ -1340,7 +1342,6 @@ describe('WebSocket.Server, WebSocket', () => {
     assert.equal(websocket._maxMessageLength, 1024 * 1024)
 
     websocket.on('message', message => {
-      console.log('client message', message)
       messages.push(message)
       websocket.close()
     })
@@ -2226,6 +2227,129 @@ describe('WebSocket.Server, WebSocket', () => {
     await sleep(100)
   })
 
+  it('WebSocket closes after close event emitted on underlying socket', async () => {
+    const server = new WebSocket.Server(websocket => {
+      websocket.on('close', () => {
+        server.close()
+      })
+    })
+
+    server.listen(7357)
+
+    const websocket = new WebSocket('ws://localhost:7357')
+
+    let resolve
+    const promise = new Promise(_resolve => {
+      resolve = _resolve
+    })
+
+    websocket.on('close', () => {
+      assert.strictEqual(websocket.readyState, 3)
+      server.close()
+      resolve()
+    })
+
+    websocket.on('open', () => {
+      websocket._socket.destroy()
+    })
+
+    await promise
+
+    assert.equal(websocket.readyState, 3)
+    assert(websocket.closed)
+
+    await sleep(100)
+  })
+
+  it('WebSocket closes after drop event emitted on underlying socket', async () => {
+    const server = new WebSocket.Server(websocket => {
+      websocket.on('close', () => {
+        server.close()
+        assert(websocket.readyState >= 2)
+      })
+    })
+
+    server.listen(7357)
+
+    const websocket = new WebSocket('ws://localhost:7357')
+
+    let resolve
+    const promise = new Promise(_resolve => {
+      resolve = _resolve
+    })
+
+    websocket.on('close', () => {
+      assert.strictEqual(websocket.readyState, 3)
+      server.close()
+      resolve()
+    })
+
+    websocket.on('open', () => {
+      websocket._socket.emit('drop')
+    })
+
+    await promise
+
+    assert.equal(websocket.readyState, 3)
+    assert(websocket.closed)
+
+    await sleep(100)
+  })
+
+  it('Server WebSocket closes after close event emitted on underlying socket', async () => {
+    let resolve
+    const promise = new Promise(_resolve => {
+      resolve = _resolve
+    })
+
+    const server = new WebSocket.Server(websocket => {
+      websocket.on('close', () => {
+        assert.equal(websocket.readyState, 3)
+        server.close()
+        resolve()
+      })
+
+      websocket._socket.emit('close')
+    })
+
+    server.listen(7357)
+
+    const websocket = new WebSocket('ws://localhost:7357')
+
+    await promise
+
+    websocket.close()
+
+    await sleep(100)
+  })
+
+  it('Server WebSocket closes after drop event emitted on underlying socket', async () => {
+    let resolve
+    const promise = new Promise(_resolve => {
+      resolve = _resolve
+    })
+
+    const server = new WebSocket.Server(websocket => {
+      websocket.on('close', () => {
+        assert.equal(websocket.readyState, 3)
+        server.close()
+        resolve()
+      })
+
+      websocket._socket.emit('drop')
+    })
+
+    server.listen(7357)
+
+    const websocket = new WebSocket('ws://localhost:7357')
+
+    await promise
+
+    websocket.close()
+
+    await sleep(100)
+  })
+
   it('WebSocket.Server WebSocket catches errors emitted on underlying socket', async () => {
     const errors = []
 
@@ -2282,7 +2406,7 @@ describe('WebSocket.Server, WebSocket', () => {
     )
   })
 
-  it('The server must close the connection upon receiving a frame that is not masked', async () => {
+  it('The server closes the connection upon receiving a frame that is not masked', async () => {
     let resolve0
     const promise0 = new Promise(_resolve => {
       resolve0 = _resolve
@@ -2327,7 +2451,7 @@ describe('WebSocket.Server, WebSocket', () => {
     server.close()
   }).timeout(1000)
 
-  it('RSV1 must not be set for continuation frames on server', async () => {
+  it('RSV1 is not set for continuation frames on server', async () => {
     let resolve0
     const promise0 = new Promise(_resolve => {
       resolve0 = _resolve
@@ -2375,7 +2499,7 @@ describe('WebSocket.Server, WebSocket', () => {
     server.close()
   })
 
-  it('RSV1 must not be set for continuation frames on server', async () => {
+  it('RSV1 is not set for continuation frames on server', async () => {
     let resolve0
     const promise0 = new Promise(_resolve => {
       resolve0 = _resolve
@@ -2425,7 +2549,7 @@ describe('WebSocket.Server, WebSocket', () => {
     server.close()
   })
 
-  it('The client must close the connection upon receiving a frame that is masked', async () => {
+  it('The client closes the connection upon receiving a frame that is masked', async () => {
     let resolve0
     const promise0 = new Promise(_resolve => {
       resolve0 = _resolve
