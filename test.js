@@ -513,7 +513,7 @@ describe('WebSocket.Server, WebSocket', () => {
   }).timeout(1000)
 
   async function waitFor(eventname, websocket) {
-    let reoslve
+    let resolve
     const promise = new Promise(_resolve => (resolve = _resolve))
     websocket.on('open', resolve)
     await promise
