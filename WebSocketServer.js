@@ -125,6 +125,19 @@ class WebSocketServer extends events.EventEmitter {
 
     this.connections = []
 
+    /**
+     * @name Property: closed
+     *
+     * @docs
+     * The `closed` property. Indicates whether the websocket server is closed.
+     *   * `true` - The websocket server is closed
+     *   * `false` - The websocket server is not closed
+     *
+     * ```javascript
+     * server.closed
+     * ```
+     */
+    this.closed = false
   }
 
   /**
