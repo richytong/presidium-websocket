@@ -137,7 +137,7 @@ class WebSocketServer extends events.EventEmitter {
      * server.closed
      * ```
      */
-    this.closed = false
+    this.closed = true
   }
 
   /**
@@ -487,6 +487,7 @@ class WebSocketServer extends events.EventEmitter {
    */
   listen(...args) {
     this._server.listen(...args)
+    this.closed = false
   }
 
   /**
