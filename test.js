@@ -2312,11 +2312,14 @@ describe('WebSocket.Server, WebSocket', () => {
       websocket._socket.emit('close')
     })
 
+    assert(server.closed)
     server.listen(7357)
+    assert(!server.closed)
 
     const websocket = new WebSocket('ws://localhost:7357')
 
     await promise
+    assert(server.closed)
 
     websocket.close()
 
