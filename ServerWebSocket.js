@@ -52,6 +52,20 @@ class ServerWebSocket extends events.EventEmitter {
 
     this._continuationPayloads = []
 
+    /**
+     * @name Property: readyState
+     *
+     * @docs
+     * The `readyState` property. Enumerates various states of the websocket connection.
+     *   * `0` - CONNECTING
+     *   * `1` - OPEN
+     *   * `2` - CLOSING
+     *   * `3` - CLOSED
+     *
+     * ```javascript
+     * websocket.readyState
+     * ```
+     */
     this.readyState = 0 // CONNECTING
   }
 

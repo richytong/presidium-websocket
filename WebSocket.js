@@ -86,6 +86,20 @@ class WebSocket extends events.EventEmitter {
     this._socketBufferLength = options.socketBufferLength ?? 100 * 1024
     this._offerPerMessageDeflate = options.offerPerMessageDeflate ?? true
 
+    /**
+     * @name Property: readyState
+     *
+     * @docs
+     * The `readyState` property. Enumerates various states of the websocket connection.
+     *   * `0` - CONNECTING
+     *   * `1` - OPEN
+     *   * `2` - CLOSING
+     *   * `3` - CLOSED
+     *
+     * ```javascript
+     * websocket.readyState
+     * ```
+     */
     this.readyState = 3 // CLOSED
 
     this._autoConnect = options.autoConnect ?? true
