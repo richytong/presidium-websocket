@@ -515,9 +515,9 @@ describe('WebSocket.Server, WebSocket', () => {
   async function waitFor(eventname, websocket) {
     let resolve
     const promise = new Promise(_resolve => (resolve = _resolve))
-    websocket.on('open', resolve)
+    websocket.on(eventname, resolve)
     await promise
-    websocket.off('close', resolve)
+    websocket.off(eventname, resolve)
   }
 
   it('WebSocket reconnects', async () => {
